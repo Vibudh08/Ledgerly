@@ -1,0 +1,223 @@
+# PHASE 4 – POSTGRESQL SETUP, FULL INTEGRATION & VERIFICATION
+
+We have completed the following phases of the Expense & Purchase Management System:
+
+- Phase 1: Project architecture and initial setup.
+- Phase 2: Database schema, backend APIs and financial business logic.
+- Phase 3: Frontend UI and CRUD implementation.
+
+PostgreSQL setup, migration application and database integration were intentionally deferred until now.
+
+Your task is to complete PHASE 4 ONLY.
+
+## 1. Inspect the Complete Project
+
+Before making changes:
+
+- Inspect the existing frontend and backend.
+- Review the Prisma schema and all migration files.
+- Review README.md and database configuration.
+- Review docs/api.md.
+- Inspect existing frontend API service integrations.
+- Identify incomplete integrations and configuration issues.
+
+Do not recreate the project or overwrite existing working code.
+
+## 2. PostgreSQL Setup
+
+This project uses PostgreSQL on Windows.
+
+First inspect:
+
+- PostgreSQL installation and version.
+- Windows PostgreSQL service status.
+- PostgreSQL port availability.
+- Availability of psql and pgAdmin.
+- Existing backend/.env configuration.
+
+If PostgreSQL service is stopped:
+
+- Try starting the existing PostgreSQL service if permissions allow.
+- If administrator permission is needed, provide the exact PowerShell command for the user.
+- Do not modify PostgreSQL accounts or passwords without authorization.
+
+If the database does not exist:
+
+- Check whether the intended database already exists.
+- Create the project database only if necessary and authorized.
+- Do not overwrite or delete an existing database.
+
+Database name preference: expense_management.
+
+## 3. Environment Configuration
+
+Configure the backend database connection.
+
+Requirements:
+
+- Use DATABASE_URL in backend/.env.
+- Follow the existing Prisma configuration.
+- Never hardcode credentials.
+- Never expose passwords in logs or reports.
+- Ensure backend/.env is included in .gitignore.
+- Keep .env.example updated with placeholder values only.
+
+If database credentials are unavailable, clearly explain what the user needs to configure locally. Do not invent credentials.
+
+## 4. Apply Prisma Migrations
+
+Execute the following commands from the repository root, using the existing project scripts:
+
+```powershell
+npm run db:validate
+npm run db:generate
+npm run db:migrate:deploy
+```
+
+Then verify:
+
+- All four application entities exist.
+- Foreign keys are present.
+- Unique constraints and indexes exist.
+- Transaction reference constraints exist.
+- Decimal monetary columns have the intended precision.
+- Migration history is correctly recorded.
+
+IMPORTANT:
+
+- Do not run prisma migrate reset.
+- Do not drop or recreate existing databases.
+- Do not delete migration files.
+- Do not bypass migration errors.
+- Preserve all existing data.
+- Resolve migration failures safely and document any manual reconciliation required.
+
+## 5. Backend and PostgreSQL Integration
+
+Start the backend using the existing project scripts.
+
+Verify all four modules against the real PostgreSQL database:
+
+### Vendors
+- Create vendor.
+- Read vendor.
+- Update vendor.
+- Delete vendor.
+- Verify deletion is restricted when purchases exist.
+
+### Expenses
+- Create expense.
+- Read expense.
+- Update expense.
+- Delete expense.
+- Verify GST and non-GST calculations.
+- Verify Expense transaction mirror consistency.
+
+### Purchases
+- Create purchase.
+- Read purchase.
+- Update purchase.
+- Delete purchase where permitted.
+- Verify GST and non-GST calculations.
+- Verify amount paid and outstanding balance.
+
+### Transactions
+- Create income transaction.
+- Create expense transaction.
+- Create purchase payment.
+- Update transactions.
+- Delete transactions.
+- Verify linked records remain consistent.
+
+## 6. Financial Integration Testing
+
+Use actual PostgreSQL records to verify the following scenarios:
+
+1. Create a GST expense and verify the calculated total.
+2. Create a non-GST expense and verify GST is zero.
+3. Create a GST purchase.
+4. Make a partial payment against that purchase.
+5. Verify the payment status becomes Partial.
+6. Make another payment that completes the balance.
+7. Verify the payment status becomes Paid.
+8. Delete a purchase payment and verify the outstanding balance is recalculated.
+9. Attempt an overpayment and verify it is rejected.
+10. Attempt to delete a vendor with linked purchases and verify deletion is rejected.
+11. Verify an expense is not counted twice through its mirror transaction.
+12. Verify income transactions can exist without parent records.
+
+Use transactions or safely isolated test records. Clean up only records created specifically for testing, and never delete existing user data.
+
+## 7. Frontend and Backend Integration
+
+Connect and verify the existing frontend against the running backend and PostgreSQL database.
+
+Test the following workflows from the actual application interface:
+
+- Add, edit, view and delete vendors.
+- Add, edit, view and delete expenses.
+- Add, edit, view and delete purchases.
+- Add, edit, view and delete transactions.
+- Vendor selection in purchase forms.
+- Purchase payment references in transaction forms.
+- Form validation.
+- Loading states.
+- Empty states.
+- API error messages.
+- Success notifications.
+- Data refresh after successful operations.
+
+Fix genuine integration issues discovered during testing.
+
+Do not add mock records or hardcoded responses to hide database errors.
+
+## 8. API and Runtime Verification
+
+Verify:
+
+- Backend starts successfully.
+- Frontend starts successfully.
+- API health endpoint responds.
+- CORS and API base URL are configured correctly.
+- No unexpected console errors.
+- No failed requests caused by incorrect frontend/backend integration.
+- All CRUD operations persist correctly after refreshing the application.
+
+Use the existing test setup. Do not add unnecessary dependencies.
+
+## 9. Strict Phase Restrictions
+
+This is PHASE 4 ONLY.
+
+DO NOT:
+
+- Redesign the frontend.
+- Add new dashboard analytics or charts.
+- Add sample business data or seed scripts.
+- Add authentication.
+- Modify financial business rules unless an actual bug is discovered.
+- Add optional assignment features.
+- Start Phase 5.
+
+Only make changes required for PostgreSQL setup, database integration, and fixing verified integration issues.
+
+## 10. Final Verification Report
+
+Provide a detailed report containing:
+
+1. PostgreSQL installation and service status.
+2. Database connection result.
+3. Migration application result.
+4. Tables, indexes and constraints verified.
+5. Backend integration test results.
+6. Frontend CRUD workflow results.
+7. Financial calculation test results.
+8. Issues found and fixes applied.
+9. Build and test results.
+10. Any remaining manual setup or limitations.
+
+Clearly distinguish passed, failed and not-tested checks.
+
+Do not claim that a database operation passed unless it was actually executed against PostgreSQL.
+
+Stop after Phase 4. Wait for my explicit approval before starting Phase 5.

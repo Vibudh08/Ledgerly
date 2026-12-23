@@ -11,8 +11,20 @@ export function getPrismaClient(): PrismaClient {
   }
 
   if (!prismaClient) {
-    const adapter = new PrismaPg({ connectionString: env.DATABASE_URL })
-    prismaClient = new PrismaClient({ adapter })
+    const adapter = new PrismaPg({
+      connectionString: env.DATABASE_URL,
+      max: 10,
+      connectionTimeoutMillis: 15_000,
+      idleTimeoutMillis: 30_000,
+      keepAlive: true,
+    })
+    prismaClient = new PrismaClient({
+      adapter,
+      transactionOptions: {
+        maxWait: 15_000,
+        timeout: 30_000,
+      },
+    })
   }
 
   return prismaClient

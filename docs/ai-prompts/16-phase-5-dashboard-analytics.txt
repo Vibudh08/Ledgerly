@@ -1,0 +1,310 @@
+# PHASE 5 – DASHBOARD, FINANCIAL ANALYTICS & SAMPLE DATA
+
+We are building a complete Expense & Purchase Management System.
+
+Previously completed phases:
+
+- Phase 1: Project architecture and initial setup.
+- Phase 2: Database schema, backend APIs and financial business logic.
+- Phase 3: Frontend UI and CRUD implementation.
+- Phase 4: PostgreSQL setup and application integration (being handled separately).
+
+Your task is to implement PHASE 5 ONLY.
+
+The objective is to create a fully functional financial dashboard, meaningful charts and repeatable sample data.
+
+## 1. Inspect Existing Implementation
+
+Before making changes:
+
+- Inspect the complete frontend and backend.
+- Review the Prisma schema and existing migrations.
+- Review all expense, purchase, vendor and transaction APIs.
+- Review the existing dashboard page and layout.
+- Review existing API services and components.
+- Check the actual database model and financial business rules.
+- Reuse existing dependencies, especially Recharts.
+
+Do not recreate or unnecessarily replace existing functionality.
+
+Do not assume the database is available. Check the actual Phase 4 verification results and environment before attempting database operations.
+
+## 2. Dashboard Summary Cards
+
+Implement these four dashboard summary cards:
+
+### Total Expenses
+Calculate the sum of `totalAmount` from canonical Expense records.
+
+### Total Purchases
+Calculate the sum of `invoiceTotal` from Purchase records.
+
+### Total Amount Paid
+Use a consistent definition:
+
+- Include recorded expense totals because expenses represent payments already made.
+- Include actual Purchase Payment transaction amounts.
+- Do not count Expense mirror transactions again.
+- Do not include Income as money paid out.
+
+### Total Outstanding Payments
+Calculate the sum of outstanding balances across all purchases.
+
+All figures must come from actual database records.
+
+Do not hardcode any dashboard totals.
+
+## 3. Financial Breakdown
+
+Implement the following summaries:
+
+### Cash vs Online Expenses
+
+Group expense totals by payment mode:
+
+- Cash
+- UPI
+- Bank
+- Card
+
+Provide a meaningful Cash vs Online comparison.
+
+Treat UPI, Bank and Card as online/non-cash modes.
+
+### GST vs Non-GST Purchases
+
+Show the breakdown of purchases into:
+
+- GST purchases.
+- Non-GST purchases.
+
+Display useful totals such as invoice value and purchase count.
+
+### Expense Breakdown by Category
+
+Group expense totals by category:
+
+- Rent
+- Electricity
+- Internet
+- Travel
+- Stationery
+- Maintenance
+- Employee Expenses
+- Miscellaneous
+
+Include category labels and actual aggregated amounts.
+
+## 4. Dashboard Charts
+
+Use the existing Recharts dependency.
+
+Implement at least two meaningful and readable charts:
+
+1. Expense Breakdown by Category – pie or donut chart.
+2. Cash vs Online Expenses – bar or donut chart.
+
+Also implement a GST vs Non-GST purchase visualization if it improves the dashboard.
+
+Requirements:
+
+- Charts must use actual API/database results.
+- Show meaningful labels and tooltips.
+- Format monetary values properly.
+- Handle zero values and empty datasets.
+- Ensure charts resize correctly on desktop and mobile.
+- Maintain consistent styling with the existing application.
+
+## 5. Dashboard Backend APIs
+
+Inspect the existing API structure and add dashboard aggregation endpoints using the existing architecture.
+
+Suggested endpoints:
+
+- GET /api/dashboard/summary
+- GET /api/dashboard/expense-breakdown
+- GET /api/dashboard/payment-mode-breakdown
+- GET /api/dashboard/purchase-gst-breakdown
+
+Use the existing route, controller, service and validation conventions.
+
+Requirements:
+
+- Perform aggregations on the backend/database wherever practical.
+- Avoid loading every record into the frontend just to calculate totals.
+- Use precise monetary calculations.
+- Avoid JavaScript floating-point errors.
+- Return a consistent JSON response format.
+- Use parallel database queries where safe and useful.
+- Ensure all figures are calculated from current database records.
+
+Document the endpoint response structures.
+
+## 6. Dashboard Date Filtering
+
+Provide practical date filters:
+
+- All Time
+- This Month
+- This Year
+
+Apply the selected date range consistently to relevant summary cards, breakdowns and charts.
+
+Use actual record dates and document the chosen filtering behaviour.
+
+The dashboard must refresh when the filter changes.
+
+## 7. Sample Data and Database Seeding
+
+The assignment requires repeatable sample data.
+
+Create a proper Prisma seed script that inserts at least:
+
+- 5 vendors.
+- 15 expenses.
+- 8 purchases.
+- 10 explicitly seeded transaction records.
+
+Include a realistic mix of:
+
+- Cash and online payment modes.
+- GST and non-GST expenses.
+- GST and non-GST purchases.
+- Paid, partially paid and unpaid purchases.
+- Different expense categories.
+- Purchase payment transactions.
+- Income transactions.
+
+Expense mirror transactions created automatically by the expense workflow must remain consistent. Do not count them toward the minimum 10 explicitly seeded transaction records.
+
+### Important seeding rules
+
+- Seeding must be repeatable.
+- Use stable identifiers or unique seed keys.
+- Running the seed script twice must not create duplicate records.
+- Never delete all existing database records before seeding.
+- Never reset or drop the database.
+- Do not overwrite unrelated user-created records.
+- Follow the existing Expense and Purchase transaction relationships.
+- Purchase amount paid must equal the sum of linked purchase-payment transactions.
+- Purchase balance and payment status must be accurate.
+- Use valid GST and non-GST calculations.
+
+If possible, use existing service-layer business logic for creating seeded records. Otherwise, create all related records atomically and preserve every database invariant.
+
+Document the exact command to run the seed script.
+
+## 8. Dashboard Frontend Integration
+
+Connect the existing dashboard UI to the new dashboard APIs.
+
+Implement:
+
+- Summary cards.
+- Expense category chart.
+- Payment mode chart.
+- GST vs non-GST purchase summary.
+- Date filter controls.
+- Loading states.
+- Empty states.
+- Error states.
+- Currency formatting.
+- Responsive layout.
+
+Refresh dashboard data after successful changes to expenses, purchases or purchase payments.
+
+Do not display fake values while API requests fail.
+
+## 9. Financial Accuracy
+
+The following rules are mandatory:
+
+- Expense records are the canonical source of expense totals.
+- Expense mirror transactions must never be double-counted.
+- Purchase payment totals must come from linked Purchase Payment transactions.
+- Outstanding balance = Invoice Total − Amount Paid.
+- Income must not be counted as an expense or purchase payment.
+- Cash vs Online calculations must use actual expense payment modes.
+- GST vs Non-GST calculations must use actual purchase GST applicability.
+- All calculations must follow the existing backend financial rules.
+
+Document the exact formulas used for dashboard metrics.
+
+## 10. Testing and Verification
+
+Add appropriate tests for:
+
+- Summary calculations.
+- Expense category aggregation.
+- Cash vs online breakdown.
+- GST vs non-GST breakdown.
+- Date filtering.
+- Expense mirror double-count prevention.
+- Purchase outstanding balances.
+- Empty database behaviour.
+- Seed script idempotency.
+
+Verify the frontend and backend builds.
+
+If PostgreSQL is available:
+
+- Run the seed script.
+- Verify the minimum required sample records.
+- Verify dashboard API responses against actual database records.
+- Verify dashboard figures match the underlying records.
+
+If PostgreSQL is not available:
+
+- Implement the seed script and dashboard functionality.
+- Run all available database-independent checks.
+- Clearly document the database-dependent checks that remain pending.
+- Do not claim successful seeding or database verification without actually executing them.
+
+## 11. Documentation
+
+Update documentation with:
+
+- Dashboard API endpoints.
+- Summary calculation formulas.
+- Date filter behaviour.
+- Seed data instructions.
+- Sample data description.
+- Known limitations.
+
+## 12. Strict Phase Restrictions
+
+This is PHASE 5 ONLY.
+
+DO NOT:
+
+- Redesign existing CRUD pages.
+- Modify unrelated backend business logic.
+- Change database schema or create migrations unless absolutely necessary. If a schema change is unavoidable, explain why and stop for approval before applying it.
+- Add authentication.
+- Add inventory management.
+- Add PDF invoice functionality.
+- Add payment gateway integration.
+- Add optional assignment features.
+- Start Phase 6.
+
+Preserve all working Phase 1–4 functionality.
+
+## 13. Final Report
+
+After implementation, provide:
+
+1. Dashboard components created.
+2. Dashboard APIs implemented.
+3. Financial formulas used.
+4. Charts and breakdowns implemented.
+5. Date filtering functionality.
+6. Sample data and seed script details.
+7. Seed execution result, if PostgreSQL was available.
+8. Test and build results.
+9. Database verification results.
+10. Remaining issues and limitations.
+11. Screenshots of the completed dashboard.
+
+Clearly distinguish completed, failed and untested functionality.
+
+Stop after Phase 5 and wait for my explicit approval before starting Phase 6.

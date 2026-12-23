@@ -1,0 +1,80 @@
+Phase 3 shuru nahi karna hai. Pehle Phase 2 ko properly verify karenge.
+
+# PHASE 2 – FINAL VERIFICATION AND ISSUE RESOLUTION
+
+Review your completed Phase 2 implementation.
+
+Do not start Phase 3 or implement any frontend features.
+
+## 1. Resolve Environment Issues
+
+Investigate the reported EPERM errors:
+
+- Prisma Client generation.
+- TypeScript build output under backend/dist.
+- Standard npm test command.
+
+Identify the actual cause and resolve it without deleting project files or existing user data.
+
+Do not bypass errors by claiming temporary transpiled tests are equivalent to the standard build.
+
+## 2. PostgreSQL Verification
+
+Check whether PostgreSQL is running and whether the configured DATABASE_URL works.
+
+If credentials or database setup are missing, report the exact manual steps required.
+
+Do not invent credentials or modify existing database accounts.
+
+Once PostgreSQL is available:
+
+- Validate Prisma schema.
+- Generate Prisma Client.
+- Apply the committed migration without resetting the database.
+- Verify that all four tables and constraints exist.
+
+## 3. Actual API Integration Tests
+
+Using the real PostgreSQL database, test:
+
+- Create, read, update and delete vendors.
+- Create, read, update and delete expenses.
+- Create, read, update and delete purchases.
+- Create, read, update and delete transactions.
+
+Verify:
+
+- GST and non-GST calculations.
+- Purchase payment creation.
+- Partial payment to Paid status transition.
+- Payment deletion and balance recalculation.
+- Overpayment rejection.
+- Duplicate invoice prevention.
+- Vendor deletion restriction.
+- Invalid transaction references.
+- Expense and mirror transaction consistency.
+
+## 4. Review Transaction Deletion Semantics
+
+Inspect the current behaviour where deleting an Expense transaction also deletes the linked Expense.
+
+Determine whether this behaviour is appropriate and consistent across the application.
+
+Do not change it without explaining the consequences and selecting a consistent approach.
+
+## 5. Final Verification Report
+
+Provide:
+
+1. Issues found.
+2. Fixes applied.
+3. Prisma Client generation result.
+4. Standard build and test results.
+5. PostgreSQL connection result.
+6. Migration application result.
+7. Actual API integration test results.
+8. Remaining issues.
+
+Do not start Phase 3.
+
+Wait for explicit approval.

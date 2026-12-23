@@ -1,0 +1,319 @@
+# PHASE 6 – FINAL TESTING, BUG FIXING & SUBMISSION PREPARATION
+
+We have completed:
+
+- Phase 1: Project architecture and initial setup.
+- Phase 2: Database schema and backend APIs.
+- Phase 3: Frontend UI and CRUD.
+- Phase 4: Neon PostgreSQL integration and migrations.
+- Phase 5: Financial dashboard, analytics and sample data.
+
+Now implement PHASE 6 ONLY.
+
+The objective is to perform a complete final quality review, close remaining verification gaps, fix genuine bugs, and prepare the project for assignment submission.
+
+## 1. Inspect the Complete Application
+
+Before modifying anything:
+
+- Inspect the complete frontend and backend.
+- Review Prisma schema and migration history.
+- Review all API routes and service logic.
+- Review all frontend pages and API integrations.
+- Review dashboard aggregation logic.
+- Review database seed script.
+- Review README.md and docs.
+- Check existing test coverage and previous phase reports.
+
+Do not recreate the project or rewrite working modules unnecessarily.
+
+Do not assume a reported feature works without verifying it.
+
+## 2. Complete Phase 4 CRUD Integration Verification
+
+The previous Phase 4 report did not retain a complete passing CRUD integration-test matrix.
+
+Close this gap.
+
+Verify actual PostgreSQL operations for:
+
+### Vendors
+- Create vendor.
+- List vendors.
+- Get vendor by ID.
+- Update vendor.
+- Delete vendor.
+- Verify vendor deletion is blocked when purchases exist.
+
+### Expenses
+- Create expense.
+- List expenses.
+- Get expense by ID.
+- Update expense.
+- Delete expense.
+- Verify GST and non-GST calculations.
+- Verify linked Expense mirror consistency.
+
+### Purchases
+- Create purchase.
+- List purchases.
+- Get purchase by ID.
+- Update purchase.
+- Verify invoice total.
+- Verify amount paid and outstanding balance.
+- Verify vendor relationships.
+- Verify deletion restrictions.
+
+### Transactions
+- Create Income transaction.
+- Create Expense transaction where supported.
+- Create Purchase Payment transaction.
+- List and retrieve transactions.
+- Update transactions.
+- Delete transactions.
+- Verify linked purchase balances and expense relationships.
+
+Use actual PostgreSQL records.
+
+IMPORTANT DATABASE SAFETY:
+- The application is connected to a Neon PostgreSQL production branch.
+- Never reset, drop or truncate the database.
+- Never delete existing user or seed records.
+- Use isolated test records with unique test identifiers.
+- Clean up only records created specifically by your tests.
+- If safe isolation is not possible, use a separate Neon test branch or report the exact limitation.
+- Do not expose database credentials.
+
+## 3. Financial Business Logic Verification
+
+Verify the following using actual database operations:
+
+- GST calculation and rounding.
+- Non-GST expense and purchase calculations.
+- Purchase payment creation.
+- Partial payment status.
+- Paid status after full payment.
+- Balance recalculation after payment updates.
+- Balance recalculation after payment deletion.
+- Overpayment rejection.
+- Duplicate transaction protection.
+- Duplicate invoice prevention.
+- Expense mirror consistency.
+- Vendor deletion restrictions.
+- No double-counting in dashboard totals.
+
+Investigate whether the transaction deletion behaviour is consistent with the documented business rules.
+
+Fix only verified defects.
+
+## 4. Dashboard Final Verification
+
+Verify all dashboard endpoints and their frontend integration.
+
+Required metrics:
+
+- Total expenses.
+- Total purchases.
+- Total amount paid.
+- Total outstanding payments.
+- Cash versus online expenses.
+- GST versus non-GST purchases.
+- Expense category breakdown.
+
+Verify:
+
+- All Time filter.
+- This Month filter.
+- This Year filter.
+- Correct date boundaries.
+- Empty database behaviour.
+- Error and retry states.
+- Refresh after relevant CRUD operations.
+
+Cross-check dashboard API results against direct PostgreSQL aggregate queries.
+
+IMPORTANT:
+The current dashboard outstanding metric represents the current outstanding balance of purchases created within the selected purchase-date range, not a historical end-of-period balance. Preserve this documented behaviour unless you find a genuine implementation inconsistency. Make the meaning clear in the UI or documentation.
+
+## 5. Frontend Browser Testing
+
+Perform a complete visual and functional review of:
+
+- Dashboard.
+- Vendors.
+- Expenses.
+- Purchases.
+- Transactions.
+
+Verify:
+
+- Navigation and routing.
+- Sidebar behaviour.
+- Forms and validation.
+- Tables and actions.
+- Modals and confirmations.
+- Loading states.
+- Empty states.
+- Error notifications.
+- Responsive layouts.
+- Mobile navigation.
+- Currency formatting.
+- Chart rendering and tooltips.
+
+Check browser console errors and failed network requests.
+
+Capture genuine application screenshots for all major pages.
+
+If Chrome or browser automation is unavailable, inspect the available tooling and report the precise blocker rather than claiming visual testing passed.
+
+Do not use fabricated screenshots or mock UI images.
+
+## 6. Build, Tests and Code Quality
+
+Run the existing project commands:
+
+```powershell
+npm run db:validate
+npm run db:generate
+npm run typecheck
+npm test
+npm run build
+```
+
+Verify:
+
+- No TypeScript errors.
+- No failing tests.
+- No broken imports.
+- No unused or unnecessary dependencies introduced during earlier phases.
+- No hardcoded financial dashboard figures.
+- No exposed credentials.
+- No accidental environment files committed.
+- No unnecessary duplicate business logic.
+
+Fix errors introduced by the project implementation.
+
+Do not change unrelated working functionality.
+
+## 7. Port and Local Runtime Verification
+
+The previous report mentioned that ports 4000 and 5173 were already occupied.
+
+Investigate this safely.
+
+- Identify which processes are using the ports.
+- Do not terminate unknown or unrelated processes.
+- Verify whether the application can run using configurable alternative ports.
+- Verify frontend API base URL configuration.
+- Verify backend CORS configuration.
+- Ensure README commands correctly start both services.
+
+Document the actual commands required to run the project locally.
+
+## 8. Sample Data Verification
+
+Verify that the repeatable seed script still works.
+
+Required minimum data:
+
+- 5 vendors.
+- 15 expenses.
+- 8 purchases.
+- At least 10 transaction records.
+
+Verify:
+- Second seed execution creates no duplicates.
+- Seed records remain internally consistent.
+- Purchase payment totals match linked transactions.
+- Expense mirrors are not counted twice.
+- No unrelated records are overwritten or deleted.
+
+Do not repeatedly run the seed script against the production branch unless it is necessary for verification.
+
+## 9. Documentation and Submission Preparation
+
+Prepare a complete submission-ready README.md containing:
+
+- Project overview.
+- Main features.
+- Technology stack.
+- Architecture.
+- Folder structure.
+- Prerequisites.
+- PostgreSQL/Neon configuration.
+- Environment variables.
+- Installation instructions.
+- Database migration instructions.
+- Seed instructions.
+- Frontend and backend startup commands.
+- Testing commands.
+
+Update architecture documentation with important design decisions and financial rules.
+
+Document known limitations honestly.
+
+### AI Prompt Log
+
+The assignment requires an AI usage log.
+
+Inspect whether an AI prompt log already exists.
+
+Ensure it contains, as accurately as available:
+
+- Actual substantive prompts in chronological order.
+- AI tools used.
+- Significant follow-up and debugging prompts.
+- Important corrections to AI-generated output.
+- Significant manual changes.
+
+Do not invent prompts, tools, actions or manual modifications. Clearly mark any historical information that cannot be recovered.
+
+## 10. Assignment Requirements Checklist
+
+Create a document that maps every mandatory assignment requirement to:
+
+- Implemented feature.
+- Relevant frontend page/API/database model.
+- Verification evidence.
+- Status: Completed, Partially Completed or Not Completed.
+
+Pay particular attention to dashboard calculations, CRUD operations, vendor relationships, GST handling, purchase payment tracking, sample data and submission requirements.
+
+## 11. Strict Scope Restrictions
+
+This is PHASE 6 ONLY.
+
+DO NOT:
+- Add new optional features.
+- Add authentication.
+- Add inventory.
+- Add payment gateway functionality.
+- Redesign the entire UI.
+- Introduce unnecessary dependencies.
+- Reset or drop the database.
+- Start another development phase.
+
+Focus on correctness, stability and submission readiness.
+
+## 12. Final Report
+
+Provide:
+
+1. All issues discovered.
+2. Fixes applied.
+3. Complete CRUD integration-test matrix.
+4. PostgreSQL verification results.
+5. Dashboard calculation verification.
+6. Browser and responsive testing results.
+7. Screenshots captured.
+8. Typecheck, test and build results.
+9. Port/runtime configuration.
+10. Documentation and AI prompt log status.
+11. Assignment requirement checklist.
+12. Remaining limitations.
+
+Clearly distinguish tests actually executed from tests not performed.
+
+Do not claim the project is fully verified unless the evidence supports it.
+
+Stop after Phase 6 and wait for my review.

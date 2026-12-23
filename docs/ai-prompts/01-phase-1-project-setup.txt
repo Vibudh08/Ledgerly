@@ -1,0 +1,201 @@
+# PHASE 1 – Project Architecture & Initial Setup
+
+You are working as a senior full-stack TypeScript developer.
+
+I need to build a production-quality **Expense & Purchase Management System** based on the assignment requirements.
+
+## 1. Mandatory Technology Stack
+
+Use the following stack:
+
+**Frontend**
+
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Axios
+- Recharts
+- Lucide React
+
+**Backend**
+
+- Node.js
+- Express.js
+- TypeScript
+- Prisma ORM
+
+**Database**
+
+- PostgreSQL
+
+**Validation**
+
+- Zod for request and form validation.
+
+## 2. Your First Responsibility: Inspect the Environment
+
+Before making changes:
+
+- Inspect the current workspace and existing files.
+- Check whether a project already exists.
+- Identify installed Node.js, npm and PostgreSQL availability.
+- Check existing configurations.
+- Do not overwrite or delete existing work blindly.
+- If the workspace is empty, initialize the project.
+
+## 3. Project Architecture
+
+Use a clean monorepo structure:
+
+```text
+expense-management/
+├── frontend/
+├── backend/
+├── docs/
+│   └── architecture.md
+├── .gitignore
+├── README.md
+└── package.json
+```
+
+Frontend should have separate folders for:
+
+- Components
+- Pages
+- Layouts
+- Services
+- Hooks
+- Types
+- Utilities
+
+Backend should have separate folders for:
+
+- Routes
+- Controllers
+- Services
+- Middleware
+- Validators
+- Types
+- Configuration
+
+Follow a maintainable separation of concerns.
+
+## 4. Database Architecture
+
+Design the initial Prisma schema for these four main entities:
+
+1. Vendor
+2. Expense
+3. Purchase
+4. Transaction
+
+Requirements:
+
+- Every entity must have a unique primary key.
+- Purchases must be linked to vendors.
+- Purchase payment transactions must be linked to their respective purchases.
+- Expense transactions must be linked to their respective expenses where applicable.
+- Use appropriate PostgreSQL data types.
+- Use Decimal or equivalent precise monetary representation.
+- Add createdAt and updatedAt timestamps.
+- Define appropriate foreign keys and deletion restrictions.
+- Support GST and non-GST records.
+- Support Paid, Partial and Unpaid purchase statuses.
+- Prevent invalid transaction references.
+
+Do not implement CRUD functionality yet.
+
+Document the relationships and important design decisions.
+
+## 5. Initial Application Configuration
+
+Set up:
+
+- React frontend with TypeScript.
+- Express backend with TypeScript.
+- Tailwind CSS.
+- Prisma configuration.
+- PostgreSQL connection configuration.
+- Environment variable examples.
+- Root scripts to run frontend and backend conveniently.
+- Basic health-check API endpoint.
+- Basic frontend landing page to verify the application starts.
+
+Do not expose database credentials or secrets.
+
+## 6. Documentation
+
+Create README.md containing:
+
+- Project overview.
+- Technology stack.
+- Folder structure.
+- Prerequisites.
+- Installation instructions.
+- Environment variable setup.
+- Database setup instructions.
+- Commands to start frontend and backend.
+
+Create docs/architecture.md explaining:
+
+- Application architecture.
+- Frontend/backend communication.
+- Database entities and relationships.
+- Important design decisions.
+
+## 7. Strict Scope Restrictions
+
+This is PHASE 1 ONLY.
+
+DO NOT:
+
+- Implement expense CRUD.
+- Implement purchase CRUD.
+- Implement vendor CRUD.
+- Implement transaction CRUD.
+- Build the actual dashboard.
+- Add charts or financial calculations.
+- Generate sample business records.
+- Add authentication or authorization.
+- Implement optional features.
+
+Those tasks belong to later phases.
+
+## 8. Quality Requirements
+
+- Use TypeScript consistently.
+- Avoid unnecessary dependencies.
+- Keep code modular and readable.
+- Avoid `any` wherever practical.
+- Ensure frontend and backend configurations are correct.
+- Add appropriate error handling for the initial health endpoint.
+- Do not leave broken or misleading configurations.
+
+## 9. Final Verification
+
+After implementation:
+
+- Verify frontend starts.
+- Verify backend starts.
+- Verify the health endpoint responds.
+- Verify Prisma schema validation.
+- Verify database connection if PostgreSQL credentials are available.
+- If database credentials are unavailable, document the exact remaining setup steps rather than pretending the connection was tested.
+- Report any errors honestly.
+
+## 10. Final Report
+
+At completion, provide:
+
+1. Files and folders created.
+2. Architecture implemented.
+3. Database entities and relationships.
+4. Dependencies installed.
+5. Commands to run the project.
+6. Tests and checks performed with actual results.
+7. Any remaining manual setup.
+8. Confirmation that no Phase 2 features were implemented.
+
+**IMPORTANT:** Do not start Phase 2. Stop after completing Phase 1 and wait for my explicit approval.

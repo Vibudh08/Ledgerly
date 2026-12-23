@@ -1,0 +1,240 @@
+# MASTER PROJECT BRIEF – EXPENSE & PURCHASE MANAGEMENT SYSTEM
+
+You are my senior full-stack development engineer. We are building a complete Expense & Purchase Management System as part of a Full-Stack Developer take-home assignment.
+
+IMPORTANT: Read and understand the entire project scope before implementing anything.
+
+## 1. Project Objective
+
+Build a functional web-based application for a service-based company to manage:
+
+- Daily business expenses.
+- Company purchases.
+- Vendor information.
+- Payments and receipts.
+- Outstanding payments.
+- GST calculations.
+- Financial summaries and dashboard analytics.
+
+This must be a complete working application, not a static UI prototype.
+
+## 2. Technology Stack
+
+Frontend:
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Axios
+- Recharts
+- Lucide React
+
+Backend:
+- Node.js
+- Express.js
+- TypeScript
+- Prisma ORM
+
+Database:
+- PostgreSQL
+
+Validation:
+- Zod
+
+Use a clean, maintainable architecture.
+
+## 3. Complete Functional Scope
+
+### A. Dashboard
+
+Display:
+- Total expenses.
+- Total purchases.
+- Total amount paid.
+- Total outstanding payments.
+- Cash vs online expenses.
+- GST vs non-GST purchases.
+- Expense breakdown by category.
+- At least two meaningful charts or visual summaries.
+
+All figures must be calculated from actual database records.
+
+### B. Expense Management
+
+Implement complete CRUD.
+
+Fields:
+- Expense ID.
+- Date.
+- Description.
+- Category.
+- Amount.
+- Payment Mode: Cash, UPI, Bank, Card.
+- GST Applicable.
+- GST Rate.
+- GST Amount.
+- Total Amount.
+- Optional Bill Reference.
+
+Categories:
+Rent, Electricity, Internet, Travel, Stationery, Maintenance, Employee Expenses, Miscellaneous.
+
+GST calculations must be automatic.
+
+### C. Purchase Management
+
+Implement complete purchase management.
+
+Fields:
+- Purchase ID.
+- Purchase Date.
+- Vendor.
+- Invoice Number.
+- Purchase Category.
+- Taxable Amount.
+- GST Rate.
+- GST Amount.
+- Invoice Total.
+- Amount Paid.
+- Balance Due.
+- Payment Status: Paid, Partial, Unpaid.
+
+Automatically calculate GST, invoice total, outstanding balance and payment status.
+
+Support both GST and non-GST purchases.
+
+### D. Vendor Management
+
+Implement complete CRUD.
+
+Fields:
+- Vendor ID.
+- Vendor Name.
+- Contact Number.
+- Optional GSTIN.
+- Registration Status.
+- Address.
+
+Prevent deletion when existing purchases depend on a vendor.
+
+### E. Transaction Management
+
+Maintain payments and receipts.
+
+Fields:
+- Transaction ID.
+- Date.
+- Transaction Type: Income, Expense, Purchase Payment.
+- Description.
+- Reference to Expense ID or Purchase ID where applicable.
+- Payment Mode.
+- Amount.
+- Remarks.
+
+Purchase payments must be linked to purchases and update their payment balances and status correctly.
+
+Avoid double-counting transactions and avoid treating internal transfers or advances as business expenses.
+
+## 4. Database and Business Logic
+
+Design proper relationships between vendors, expenses, purchases and transactions.
+
+Important rules:
+- Use precise monetary storage and calculations. Avoid JavaScript floating-point errors.
+- GST calculations must be accurate.
+- Non-GST records must not accidentally include GST.
+- Purchase balance = invoice total minus payments.
+- Payment status must update automatically.
+- Prevent invalid references and accidental deletion of linked records.
+- Use database transactions where multiple related records must update together.
+- Prevent duplicate payment recording.
+
+Dashboard totals must not double-count the same business transaction.
+
+Document any assumptions made where the assignment does not specify exact accounting behaviour.
+
+## 5. Sample Data
+
+Provide repeatable seed data containing at least:
+- 5 vendors.
+- 15 expenses.
+- 8 purchases.
+- 10 payment transactions.
+
+Include mixed:
+- Cash and online payments.
+- GST and non-GST records.
+- Paid, partially paid and unpaid purchases.
+- Different expense categories.
+
+## 6. Quality Requirements
+
+- Complete frontend and backend integration.
+- Proper CRUD APIs.
+- Client-side and server-side validation.
+- Loading, success and error states.
+- Responsive and usable interface.
+- Consistent API error handling.
+- Clean and maintainable code.
+- No hardcoded dashboard figures.
+- No fake success messages.
+- No exposed credentials or secrets.
+
+## 7. Out of Scope
+
+Do not prioritise:
+- Multi-user authentication.
+- Advanced GST return filing.
+- ITC reconciliation.
+- Inventory management.
+- PDF invoice generation.
+- Payment gateway integration.
+- Bank statement integration.
+- Cloud deployment.
+
+Focus on completing the mandatory requirements first.
+
+## 8. Submission Requirements
+
+The final project must include:
+- Complete source code in a Git repository.
+- Working local application.
+- Screenshots or short screen recording.
+- Architecture explanation.
+- Known limitations.
+- Local setup instructions.
+- Chronological AI Prompt Log with actual substantive prompts, tools used, follow-ups, debugging prompts and significant manual corrections.
+
+## 9. Development Workflow
+
+We will build this project phase by phase.
+
+Your responsibilities:
+
+1. Understand the complete project before coding.
+2. Inspect the existing workspace before making changes.
+3. Propose a complete architecture and development roadmap.
+4. Break implementation into small, manageable phases.
+5. Do not implement future phases prematurely.
+6. Do not introduce unnecessary features.
+7. Do not modify working code outside the approved scope.
+8. Explain important technical decisions.
+9. Verify actual results instead of claiming untested functionality.
+
+## 10. Current Task – Planning Only
+
+For now, DO NOT CREATE, MODIFY OR DELETE ANY PROJECT FILES.
+
+First:
+- Confirm your understanding of the complete assignment.
+- Explain how all five modules will work together.
+- Propose the database entities and relationships.
+- Propose the frontend and backend folder structure.
+- Explain the important financial and GST business rules.
+- Provide a phased implementation roadmap.
+- Identify potential technical risks and ambiguities.
+
+Wait for my review and explicit approval before beginning implementation.
+
+Do not start Phase 1 execution yet.

@@ -1,0 +1,271 @@
+# PHASE 3 – FRONTEND UI AND CRUD IMPLEMENTATION
+
+We have completed the initial project foundation and implemented the backend APIs in Phase 2.
+
+Now implement PHASE 3 ONLY: the complete frontend interface and CRUD workflows.
+
+IMPORTANT CONTEXT:
+The PostgreSQL connection, migration application and database integration tests from Phase 2 are intentionally deferred. Do not block frontend development because the database is not currently available.
+
+## 1. Inspect Existing Implementation
+
+Before making changes:
+
+- Inspect the complete frontend project.
+- Review the existing React components, layouts, pages, routes and styles.
+- Read `docs/api.md` to understand the actual backend API contracts.
+- Inspect existing backend routes and response formats if needed.
+- Reuse existing dependencies and project structure.
+- Do not recreate the frontend or unnecessarily replace working code.
+
+## 2. Application Design
+
+Build a professional, modern business management dashboard interface.
+
+The application should look like a real finance and purchase management product, not a basic college project.
+
+Design requirements:
+
+- Clean and professional visual hierarchy.
+- Responsive desktop, tablet and mobile layouts.
+- Consistent spacing, typography and colors.
+- Sidebar navigation on desktop.
+- Mobile-friendly navigation.
+- Reusable components.
+- Clear tables, forms and action buttons.
+- Meaningful empty, loading, success and error states.
+- Use Lucide React icons.
+- Use Tailwind CSS consistently.
+
+Keep the design consistent across every page.
+
+Do not unnecessarily introduce UI libraries or dependencies.
+
+## 3. Application Layout and Navigation
+
+Create a shared application layout with:
+
+- Sidebar.
+- Application branding.
+- Navigation links.
+- Main content area.
+- Page title and description.
+- Responsive mobile navigation.
+
+Create routes for:
+
+- Dashboard
+- Expenses
+- Purchases
+- Vendors
+- Transactions
+
+The dashboard should have a properly designed page shell, but do not implement actual financial analytics or charts in this phase.
+
+## 4. Vendor Management UI
+
+Implement:
+
+- Vendor listing page.
+- Add vendor form.
+- Edit vendor form.
+- Vendor details view.
+- Delete confirmation.
+
+Fields:
+- Vendor Name.
+- Contact Number.
+- GSTIN (optional).
+- Registration Status.
+- Address.
+- Email if supported by the backend API.
+
+Requirements:
+- Display vendors in a clean table.
+- Add search where practical.
+- Show validation errors.
+- Handle vendor deletion restrictions returned by the backend.
+- Show success and error feedback.
+
+## 5. Expense Management UI
+
+Implement complete frontend CRUD.
+
+Fields:
+- Date.
+- Description.
+- Category.
+- Amount.
+- Payment Mode: Cash, UPI, Bank, Card.
+- GST Applicable.
+- GST Rate.
+- GST Amount.
+- Total Amount.
+- Optional Bill Reference.
+- Notes if supported by the API.
+
+Requirements:
+- Automatically update the displayed GST estimate when applicable inputs change.
+- Clearly show base amount, GST and final total.
+- Backend remains the source of truth for final calculations.
+- Do not trust client-calculated totals.
+- Support search, filtering and sorting where practical.
+- Implement add, edit, view and delete workflows.
+
+## 6. Purchase Management UI
+
+Implement complete frontend CRUD.
+
+Fields:
+- Purchase Date.
+- Vendor.
+- Invoice Number.
+- Purchase Category.
+- Taxable Amount.
+- GST Rate.
+- GST Amount.
+- Invoice Total.
+- Amount Paid.
+- Balance Due.
+- Payment Status.
+
+Requirements:
+- Load vendors from the backend API.
+- Provide a vendor selection control.
+- Show GST and invoice total calculations.
+- Display payment status clearly.
+- Show paid amount and outstanding balance.
+- Prevent invalid payment amounts in the interface where possible.
+- Implement add, edit, view and delete workflows.
+- Handle backend validation and deletion errors correctly.
+
+## 7. Transaction Management UI
+
+Implement:
+
+- Transaction listing page.
+- Create transaction form.
+- Edit transaction form.
+- Transaction details.
+- Delete confirmation.
+
+Support:
+- Income.
+- Expense.
+- Purchase Payment.
+
+Fields:
+- Date.
+- Transaction Type.
+- Description.
+- Relevant Expense or Purchase Reference.
+- Payment Mode.
+- Amount.
+- Remarks.
+
+Requirements:
+- Load relevant expenses and purchases from the backend where necessary.
+- Show appropriate reference selectors depending on transaction type.
+- Respect backend validation rules.
+- Make it clear that purchase payments are linked to purchases.
+- Display transaction type and payment information clearly.
+
+## 8. API Integration
+
+Use the existing Axios setup.
+
+Create or organize reusable API service modules for:
+
+- Vendors.
+- Expenses.
+- Purchases.
+- Transactions.
+
+Requirements:
+
+- Follow the exact API contracts in `docs/api.md`.
+- Use the existing backend response structure.
+- Handle HTTP errors consistently.
+- Avoid duplicating API request logic inside components.
+- Use TypeScript types for requests and responses.
+- Use Zod for frontend form validation.
+- Refresh or update relevant lists after successful CRUD operations.
+- Never show fake success messages.
+
+If PostgreSQL is unavailable and the backend returns a database-related error, display a clear error state. Do not replace real API data with invented records or mock data.
+
+## 9. Reusable Components
+
+Create reusable components where appropriate:
+
+- DataTable.
+- FormField.
+- SelectField.
+- DateField.
+- Modal or Dialog.
+- DeleteConfirmation.
+- LoadingState.
+- EmptyState.
+- ErrorState.
+- StatusBadge.
+- Toast or notification component.
+
+Avoid creating unnecessary abstractions.
+
+## 10. Dashboard Scope
+
+For this phase:
+
+- Create the Dashboard page layout.
+- Create the visual structure for future summary cards and charts.
+- Do not display hardcoded financial figures.
+- Do not implement dashboard analytics or charts.
+- Leave actual calculations and visualization for a later phase.
+
+## 11. Quality and Verification
+
+After implementation:
+
+- Run frontend TypeScript typecheck.
+- Run frontend production build.
+- Resolve all errors caused by your changes.
+- Verify all routes render.
+- Verify forms and validation.
+- Verify responsive behaviour.
+- Verify API integration against available backend endpoints.
+- If the database is unavailable, clearly distinguish frontend/API checks from database-dependent tests.
+
+Do not claim database CRUD functionality has been verified without a working PostgreSQL connection.
+
+## 12. Strict Scope Restrictions
+
+This is PHASE 3 ONLY.
+
+DO NOT:
+- Modify the Prisma schema.
+- Create or modify database migrations.
+- Change backend business logic.
+- Reset or modify the database.
+- Add sample business records.
+- Implement dashboard calculations or charts.
+- Add authentication.
+- Implement optional features.
+- Start Phase 4.
+
+Preserve all working Phase 1 and Phase 2 code.
+
+## 13. Final Report
+
+Provide:
+
+1. Frontend pages and components created.
+2. CRUD workflows implemented.
+3. API endpoints integrated.
+4. Validation and error handling.
+5. Responsive design work.
+6. Typecheck and build results.
+7. Actual tests performed.
+8. Screenshots of the completed pages.
+9. Remaining issues.
+
+Stop after Phase 3 and wait for explicit approval before proceeding.

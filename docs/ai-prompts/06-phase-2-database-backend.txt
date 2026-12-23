@@ -1,0 +1,297 @@
+# PHASE 2 – Database Finalization & Backend Implementation
+
+We have completed Phase 1 of the Expense & Purchase Management System.
+
+You already have the complete project context, assignment requirements, architecture and initial database foundation.
+
+Now implement PHASE 2 ONLY.
+
+## 1. First Inspect Existing Implementation
+
+Before modifying anything:
+
+- Inspect the complete existing Prisma schema.
+- Inspect all existing migration files.
+- Inspect backend folder structure and existing code.
+- Review the Phase 1 architecture documentation.
+- Identify missing fields and relationships compared with the assignment.
+- Reuse the existing architecture and configurations.
+- Do not recreate the project or replace working configurations.
+
+Do not assume the Phase 1 implementation is perfect. Verify it against the complete assignment.
+
+## 2. Finalize Database Schema
+
+Update the existing Prisma schema to support all assignment requirements.
+
+### Vendor
+Required fields:
+- ID
+- Name
+- Contact Number
+- Optional GSTIN
+- Registration Status
+- Address
+- Created At
+- Updated At
+
+### Expense
+Required fields:
+- ID
+- Date
+- Description
+- Category
+- Amount
+- Payment Mode: Cash, UPI, Bank, Card
+- GST Applicable
+- GST Rate
+- GST Amount
+- Total Amount
+- Optional Bill Reference
+- Created At
+- Updated At
+
+### Purchase
+Required fields:
+- ID
+- Purchase Date
+- Vendor ID
+- Invoice Number
+- Purchase Category
+- Taxable Amount
+- GST Rate
+- GST Amount
+- Invoice Total
+- Amount Paid
+- Balance Due
+- Payment Status: Paid, Partial, Unpaid
+- Created At
+- Updated At
+
+### Transaction
+Required fields:
+- ID
+- Date
+- Transaction Type: Income, Expense, Purchase Payment
+- Description
+- Optional Expense Reference
+- Optional Purchase Reference
+- Payment Mode
+- Amount
+- Remarks
+- Created At
+- Updated At
+
+Ensure transaction relationships support:
+- Income transactions without an expense or purchase reference.
+- Expense transactions linked to expenses where applicable.
+- Purchase Payment transactions linked to purchases.
+
+Enforce valid transaction-reference combinations. A Purchase Payment must reference a purchase, and an Income transaction must not be incorrectly linked to an expense or purchase.
+
+## 3. Database Integrity
+
+Implement:
+
+- UUID primary keys.
+- PostgreSQL Decimal fields for monetary values.
+- Appropriate date and timestamp fields.
+- Foreign keys and indexes.
+- Unique invoice numbers where appropriate.
+- Appropriate deletion restrictions.
+- Database constraints for invalid monetary values and references.
+- GST and non-GST support.
+
+Do not use JavaScript floating-point arithmetic for financial calculations.
+
+Create a new Prisma migration for schema changes.
+
+IMPORTANT:
+- Never delete existing migrations.
+- Never reset or drop an existing database.
+- Never use destructive database commands.
+- Preserve existing data.
+- If a migration cannot be safely applied, explain the issue before proceeding.
+
+## 4. Backend Architecture
+
+Follow the existing layered architecture:
+
+Routes → Controllers → Services → Validators → Prisma Database
+
+Keep business logic inside service layers.
+
+Use Zod for server-side validation.
+
+Use consistent HTTP status codes and JSON response structures.
+
+Implement appropriate error handling for:
+- Invalid input.
+- Missing records.
+- Duplicate records.
+- Invalid foreign keys.
+- Database errors.
+- Business rule violations.
+
+## 5. Vendor APIs
+
+Implement complete CRUD:
+
+- GET /api/vendors
+- GET /api/vendors/:id
+- POST /api/vendors
+- PUT /api/vendors/:id
+- DELETE /api/vendors/:id
+
+Rules:
+- Validate required fields.
+- Validate optional GSTIN and contact details appropriately.
+- Do not allow deleting a vendor associated with existing purchases.
+- Return meaningful error messages.
+
+## 6. Expense APIs
+
+Implement complete CRUD:
+
+- GET /api/expenses
+- GET /api/expenses/:id
+- POST /api/expenses
+- PUT /api/expenses/:id
+- DELETE /api/expenses/:id
+
+Rules:
+- Calculate GST automatically on the backend.
+- Calculate total amount automatically.
+- Validate payment modes and categories.
+- GST amount must be zero for non-GST expenses.
+- Validate all monetary values.
+- Support optional bill reference.
+- Do not trust calculated totals supplied by the frontend.
+- Maintain consistency with linked Expense transactions.
+
+## 7. Purchase APIs
+
+Implement:
+
+- GET /api/purchases
+- GET /api/purchases/:id
+- POST /api/purchases
+- PUT /api/purchases/:id
+- DELETE /api/purchases/:id
+
+Rules:
+- Validate vendor existence.
+- Calculate GST automatically.
+- Calculate invoice total automatically.
+- Calculate amount paid from linked Purchase Payment transactions.
+- Calculate balance due automatically.
+- Determine payment status automatically.
+- Support GST and non-GST purchases.
+- Do not allow invalid overpayments.
+- Do not allow deletion of purchases with linked payment history unless handled through an explicitly safe and consistent business rule.
+
+Payment status:
+- Unpaid: Amount Paid = 0
+- Partial: Amount Paid > 0 and less than Invoice Total
+- Paid: Amount Paid = Invoice Total
+
+## 8. Transaction APIs
+
+Implement complete CRUD:
+
+- GET /api/transactions
+- GET /api/transactions/:id
+- POST /api/transactions
+- PUT /api/transactions/:id
+- DELETE /api/transactions/:id
+
+Rules:
+
+- Support Income, Expense and Purchase Payment.
+- Validate transaction type and references.
+- Validate payment mode and amount.
+- Purchase Payment transactions must be linked to an existing purchase.
+- Creating, editing or deleting a Purchase Payment must update the associated purchase's amount paid, balance due and payment status.
+- Use Prisma database transactions for operations involving multiple related records.
+- Prevent duplicate payment recording.
+- Prevent overpayment.
+- Do not treat internal transfers or advances as business expenses.
+
+## 9. Critical Financial Consistency
+
+Carefully design the relationship between Expense records and Expense transactions.
+
+The same expense must never be counted twice in financial summaries.
+
+Keep expense payment mode and linked transaction data consistent.
+
+Purchase payment transactions must remain the source of truth for purchase payment totals.
+
+Document how Income, Expense and Purchase Payment transactions are represented and how they affect financial calculations.
+
+Do not invent unnecessary accounting features.
+
+## 10. Testing
+
+Test all backend modules.
+
+At minimum verify:
+
+- Vendor CRUD.
+- Expense CRUD.
+- Purchase CRUD.
+- Transaction CRUD.
+- GST calculations.
+- Non-GST calculations.
+- Purchase payment calculations.
+- Paid, Partial and Unpaid status transitions.
+- Invalid transaction references.
+- Duplicate invoice handling.
+- Vendor deletion restrictions.
+- Purchase overpayment prevention.
+- Linked transaction consistency.
+- Error responses for invalid requests.
+
+Use automated tests where practical. Do not claim a test passed unless it was actually executed.
+
+## 11. API Documentation
+
+Update documentation with:
+
+- All API endpoints.
+- Request body examples.
+- Response examples.
+- Validation rules.
+- Error response format.
+- Important financial business rules.
+
+## 12. Strict Phase Restrictions
+
+This is PHASE 2 ONLY.
+
+DO NOT:
+- Build frontend CRUD screens.
+- Build the dashboard.
+- Add charts.
+- Add sample business data or seed records.
+- Add authentication.
+- Add optional features.
+- Redesign the frontend.
+- Start Phase 3.
+
+Preserve the existing Phase 1 foundation.
+
+## 13. Final Report
+
+After implementation, report:
+
+1. Database schema changes.
+2. Migration created and whether it was successfully applied.
+3. APIs implemented.
+4. Business rules implemented.
+5. Tests executed and their actual results.
+6. Any unresolved issues.
+7. Commands to run the backend.
+8. Manual setup still required.
+
+Stop after Phase 2. Wait for my explicit approval before starting Phase 3.

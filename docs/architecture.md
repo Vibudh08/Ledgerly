@@ -6,7 +6,7 @@ The repository is an npm workspaces monorepo. The React/Vite frontend and Expres
 
 The backend is organized as Routes → Controllers → Services → Prisma. Routes attach Zod request validation, controllers map HTTP requests and responses, and services own business rules and database transactions. Shared middleware formats not-found, validation, integrity and unexpected errors as JSON. Environment settings are validated with Zod; Helmet, request-size limits and configured CORS are applied by the Express app.
 
-Prisma 7 uses the PostgreSQL driver adapter and lazy client creation. The frontend does not query PostgreSQL directly. Database credentials remain in the backend environment and are not returned by API responses.
+Prisma 7 uses the PostgreSQL driver adapter and lazy client creation. The frontend does not query PostgreSQL directly. The API reads `DATABASE_URL`; Prisma CLI migrations use `DATABASE_URL_UNPOOLED` when configured and otherwise fall back to `DATABASE_URL`. This supports managed PostgreSQL services that provide pooled app and direct migration connections. Database credentials remain in backend environment settings and are not returned by API responses.
 
 ## Database entities and relationships
 
@@ -33,8 +33,18 @@ Vendor deletion is restricted while purchases exist. Purchase deletion is blocke
 
 The application uses serializable database transactions around related expense and purchase-payment changes. PostgreSQL unique constraints and checks remain the final integrity guard for duplicate references, amounts and transaction parent combinations.
 
+## Dashboard aggregation
+
+The dashboard has four read-only aggregate endpoints under `/api/dashboard`. Summary totals use Prisma/PostgreSQL aggregate queries and Decimal values; purchase outstanding balance is aggregated in PostgreSQL from each invoice total less its linked purchase-payment sum. Expense mirrors are excluded from paid totals, and income is not treated as a payment out. Category and payment-mode totals group canonical Expense rows, while GST and non-GST invoice totals group Purchase rows.
+
+Date filters use UTC calendar boundaries. Expense breakdowns and expense totals filter on `Expense.expenseDate`; invoice totals, GST grouping and current outstanding balances filter on `Purchase.purchaseDate`; purchase payments contributing to `totalAmountPaid` filter on `Transaction.transactionDate`. Outstanding balances are current balances for selected purchases, not historical snapshots.
+
+Successful expense, purchase and transaction writes emit an in-app dashboard refresh event. A mounted dashboard reruns its aggregate requests; opening the dashboard also fetches current values.
+
+`npm run db:seed` creates repeatable fictional dashboard data at reserved stable UUIDs. Vendor, expense, purchase and transaction records carry seed ownership markers. The command updates those owned records and refuses to replace a record at a reserved ID or invoice key if it lacks the marker. Expense rows and their one-to-one mirror transactions are written together; paid purchase amounts are backed by linked `PURCHASE_PAYMENT` rows. The script does not reset, drop or delete database records.
+
 ## Migration safety
 
 `20261222010000_assignment_alignment` extends the Phase 1 schema with enum values and columns, then adds indexes and checks. It does not drop tables or delete rows. Before adding constraints, it checks for vendors missing phone/address values, duplicate vendor invoice numbers, duplicate purchase references, multiple transaction rows for one expense, legacy expense amount mismatches and existing purchase overpayments. If one exists, the migration stops with a specific exception; fill or reconcile the records without deleting history, then retry. Existing transaction money and payment method values are retained. Missing expense mirror transactions are added from their expense rows.
 
-The migration has not been applied while PostgreSQL credentials/service are unavailable. Use the reviewed migration with `npm run db:migrate:deploy` after configuring and backing up the target database. Do not reset or drop a database to work around a preflight or migration error.
+The committed migration chain has been applied to the linked Neon `production` branch. The four application tables, their primary/foreign/check constraints, unique indexes and migration records were verified with read-only catalog queries. For another database, configure the URLs and run `npm run db:migrate:deploy`; do not reset or drop a database to work around a preflight or migration error.

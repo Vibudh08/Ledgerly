@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { api } from './api'
+import { getApiData } from './api'
 
 const healthResponseSchema = z.object({
   status: z.literal('ok'),
@@ -11,6 +11,5 @@ const healthResponseSchema = z.object({
 export type HealthResponse = z.infer<typeof healthResponseSchema>
 
 export async function getHealth(): Promise<HealthResponse> {
-  const response = await api.get<unknown>('/health')
-  return healthResponseSchema.parse(response.data)
+  return healthResponseSchema.parse(await getApiData('/health'))
 }

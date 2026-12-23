@@ -124,3 +124,43 @@ Validation and malformed JSON return `400`. Missing records return `404`. Duplic
 - GST rates are decimal strings from 0 through 100 with at most two fractional digits.
 - Tax amount is rounded half-up to cents. The client must not send a total or tax amount for the server to trust.
 - No request can create a transaction with the wrong combination of type and parent reference. PostgreSQL also enforces the same relationship combinations and foreign keys.
+
+## Dashboard
+
+All dashboard endpoints return the standard `{ "data": ... }` envelope. They accept an optional `range` query parameter with `all_time`, `this_month` or `this_year`; omitted `range` defaults to `all_time`. Calendar boundaries use UTC and include the start date while excluding the first instant of the next month or year. Invalid values return `400 VALIDATION_ERROR`.
+
+### `GET /dashboard/summary`
+
+Response data:
+
+```json
+{
+  "range": "all_time",
+  "totalExpenses": "118.00",
+  "totalPurchases": "1000.00",
+  "totalAmountPaid": "318.00",
+  "totalOutstandingPayments": "760.00",
+  "expenseCount": 1,
+  "purchaseCount": 1,
+  "purchasePaymentCount": 1
+}
+```
+
+- `totalExpenses` sums `Expense.totalAmount` for expenses whose `expenseDate` is in range.
+- `totalPurchases` sums purchase invoice totals for purchases whose `purchaseDate` is in range.
+- `totalAmountPaid` is the filtered canonical expense total plus actual `PURCHASE_PAYMENT` transactions whose `transactionDate` is in range. `EXPENSE` mirror transactions and `INCOME` are excluded.
+- `totalOutstandingPayments` sums the current outstanding balance of purchases whose `purchaseDate` is in range. It is a current balance, not a historical balance at the end of the selected period.
+
+### `GET /dashboard/expense-breakdown`
+
+Response data contains `range`, `totalAmount`, `expenseCount` and `categories`, an array of `{ category, amount, count }`. The eight assignment categories are returned even when their values are zero. Any legacy category in the database is included as an additional row so the total still reconciles.
+
+### `GET /dashboard/payment-mode-breakdown`
+
+Response data contains `range`, `totalAmount`, `expenseCount`, `cashTotal`, `onlineTotal`, `otherTotal`, `modes` and `comparison`. `modes` reports Cash, UPI, Bank transfer and Card separately. `comparison` groups Cash, Online / non-cash (UPI, Bank transfer and Card), and Other (Cheque and Other modes). Each entry includes an amount and record count.
+
+### `GET /dashboard/purchase-gst-breakdown`
+
+Response data contains `range` and `gst`, `nonGst` and `total` objects. Each object includes `count` and `invoiceValue`, summed from canonical Purchase records.
+
+All monetary values are calculated with PostgreSQL numeric aggregates and Prisma Decimal, and are serialized as two-decimal strings. Empty ranges return `0.00` values, zero counts and labelled zero-value breakdown rows.

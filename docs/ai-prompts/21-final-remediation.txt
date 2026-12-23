@@ -1,0 +1,100 @@
+# FINAL REMEDIATION – CLOSE REMAINING SUBMISSION GAPS
+
+All six development phases are implemented.
+
+Do not add Phase 7 or implement new features.
+
+Only resolve the remaining verification and submission-readiness issues identified in the whole-project report.
+
+## 1. Neon Database Safety Audit
+
+First read:
+
+- docs/phase-6-final-report.md
+- docs/README.md or root README.md
+- The isolated Phase 6 database integration test script.
+
+Investigate the earlier integration retry that lost Neon connectivity during cleanup.
+
+IMPORTANT:
+
+- Start with read-only database inspection.
+- Use the exact marker audit SQL documented in the Phase 6 report.
+- Do not reset, drop, truncate or reseed the database.
+- Do not delete records based only on their creation date or appearance.
+- Identify records only through verified Phase 6 test markers and relationships.
+
+Report:
+
+- Whether Neon is currently reachable.
+- Whether any Phase 6 temporary test records remain.
+- Their exact identifiers and relationships, without exposing secrets.
+- Whether cleanup can be safely confirmed.
+
+Do not delete any potentially existing user or sample data. If cleanup is required, show the exact affected records and wait for explicit approval before deleting them.
+
+If Neon is unreachable, stop database-dependent operations and report the error.
+
+## 2. Live Integration Verification
+
+If Neon is reachable and the read-only audit is successful:
+
+- Run the existing isolated database integration suite.
+- Use unique test identifiers.
+- Verify the full CRUD matrix.
+- Verify GST, purchase payments, balance recalculation, overpayment protection and deletion restrictions.
+- Verify dashboard API totals against PostgreSQL aggregates.
+- Record actual test results and cleanup status.
+
+Do not claim success for unexecuted tests.
+
+## 3. Browser Testing and Screenshots
+
+Start the application using the verified alternate ports if necessary:
+
+- Backend: 4100
+- Frontend: 5180
+
+Inspect the actual running application in a browser.
+
+Capture genuine screenshots of:
+
+1. Dashboard.
+2. Vendors page.
+3. Expenses page.
+4. Purchases page.
+5. Transactions page.
+
+Check desktop layout, mobile responsiveness, navigation, charts, forms and console/network errors.
+
+Save the screenshots in a dedicated submission screenshots folder.
+
+If browser automation is unavailable, report the precise blocker and provide the manual steps needed.
+
+## 4. Final Documentation Check
+
+Verify that these files exist and are accurate:
+
+- README.md
+- docs/architecture.md
+- docs/api.md
+- docs/assignment-requirements-checklist.md
+- docs/ai-prompt-log.md
+- docs/phase-6-final-report.md
+
+Do not invent historical prompts, test results or manual corrections.
+
+## 5. Final Submission Status
+
+Produce a final report distinguishing:
+
+- Completed and verified.
+- Implemented but not fully verified.
+- Blocked by external availability.
+- Remaining manual actions.
+
+Do not modify unrelated working features.
+
+Do not add new dependencies or optional features.
+
+Do not start another development phase.

@@ -4,7 +4,7 @@ import { ZodError } from 'zod'
 import { HttpError } from '../types/http-error.js'
 import type { ApiErrorResponse } from '../types/api-error.js'
 
-export const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
+export const errorHandler: ErrorRequestHandler = (error: unknown, request, response, next) => {
   if (response.headersSent) {
     next(error)
     return
@@ -55,6 +55,20 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _request, resp
       response.status(409).json({ error: { code: 'CONCURRENT_UPDATE', message: 'Another request changed the same financial record. Retry the request.' } })
       return
     }
+    if (error.code === 'P2024') {
+      response.status(503).json({ error: { code: 'DATABASE_POOL_TIMEOUT', message: 'The database connection is taking longer than expected. Check the record list before retrying.' } })
+      return
+    }
+    if (error.code === 'P2028') {
+      response.status(503).json({ error: { code: 'DATABASE_TRANSACTION_TIMEOUT', message: 'The database transaction took too long. Check the record list before retrying.' } })
+      return
+    }
+  }
+
+  if (error instanceof Error && error.name === 'PrismaClientInitializationError') {
+    console.error(`[api] ${request.method} ${request.path} database initialization failed`)
+    response.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'The database is temporarily unavailable. Check the record list before retrying.' } })
+    return
   }
 
   if (error instanceof SyntaxError && 'status' in error && error.status === 400) {
@@ -65,5 +79,11 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _request, resp
   const body: ApiErrorResponse = {
     error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected server error occurred.' },
   }
+  const diagnostic = error instanceof Prisma.PrismaClientKnownRequestError
+    ? error.code
+    : error instanceof Error
+      ? error.name
+      : 'UnknownError'
+  console.error(`[api] ${request.method} ${request.path} failed (${diagnostic})`)
   response.status(500).json(body)
 }
