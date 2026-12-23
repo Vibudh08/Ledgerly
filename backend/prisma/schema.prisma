@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TaxMode {
+  GST
+  NON_GST
+}
+
+enum PurchasePaymentStatus {
+  PAID
+  PARTIAL
+  UNPAID
+}
+
+enum TransactionMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+  UPI
+  CHEQUE
+  OTHER
+}
+
+enum VendorRegistrationStatus {
+  REGISTERED
+  UNREGISTERED
+  COMPOSITION
+  UNKNOWN
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  PURCHASE_PAYMENT
+}
+
+model Vendor {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String     @db.VarChar(160)
+  gstin             String?    @unique @db.VarChar(15)
+  email             String?    @db.VarChar(254)
+  phone             String     @db.VarChar(30)
+  address           String     @db.Text
+  registrationStatus VendorRegistrationStatus @default(UNKNOWN)
+  purchases         Purchase[]
+  createdAt         DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime   @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@map("Vendor")
+}
+
+model Expense {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  description String        @db.VarChar(200)
+  category    String        @default("general") @db.VarChar(80)
+  expenseDate DateTime      @db.Date
+  taxMode     TaxMode       @default(NON_GST)
+  gstin       String?       @db.VarChar(15)
+  paymentMode TransactionMethod @default(OTHER)
+  baseAmount  Decimal       @db.Decimal(14, 2)
+  gstRate     Decimal       @default(0) @db.Decimal(5, 2)
+  gstAmount   Decimal       @default(0) @db.Decimal(14, 2)
+  totalAmount Decimal       @db.Decimal(14, 2)
+  billReference String?     @db.VarChar(120)
+  notes       String?       @db.Text
+  transaction Transaction?  @relation("ExpensePayment")
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([expenseDate])
+  @@map("Expense")
+}
+
+model Purchase {
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId      String                @db.Uuid
+  invoiceNumber String?               @db.VarChar(100)
+  category      String                @default("general") @db.VarChar(80)
+  purchaseDate  DateTime              @db.Date
+  taxMode       TaxMode               @default(NON_GST)
+  gstRate       Decimal               @default(0) @db.Decimal(5, 2)
+  baseAmount    Decimal               @db.Decimal(14, 2)
+  gstAmount     Decimal               @default(0) @db.Decimal(14, 2)
+  totalAmount   Decimal               @db.Decimal(14, 2)
+  paymentStatus PurchasePaymentStatus @default(UNPAID)
+  notes         String?               @db.Text
+  vendor        Vendor                @relation(fields: [vendorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  transactions  Transaction[]         @relation("PurchasePayments")
+  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime              @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([vendorId, purchaseDate])
+  @@index([paymentStatus])
+  @@unique([vendorId, invoiceNumber])
+  @@map("Purchase")
+}
+
+model Transaction {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type            TransactionType
+  transactionDate DateTime          @default(now()) @db.Timestamptz(3)
+  description     String            @db.VarChar(200)
+  amount          Decimal           @db.Decimal(14, 2)
+  paymentMode     TransactionMethod
+  reference       String?           @db.VarChar(120)
+  idempotencyKey  String            @unique @db.Uuid
+  purchaseId      String?           @db.Uuid
+  expenseId       String?           @unique @db.Uuid
+  remarks         String?           @db.Text
+  purchase        Purchase?         @relation("PurchasePayments", fields: [purchaseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  expense         Expense?          @relation("ExpensePayment", fields: [expenseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([purchaseId, transactionDate])
+  @@index([expenseId, transactionDate])
+  @@index([type, transactionDate])
+  @@unique([purchaseId, reference])
+  @@map("Transaction")
+}

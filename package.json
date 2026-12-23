@@ -1,0 +1,35 @@
+{
+  "name": "expense-management",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names API,WEB --prefix-colors blue,green \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
+    "prebuild": "npm run db:generate",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "pretypecheck": "npm run db:generate",
+    "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
+    "test": "npm run test --workspace backend",
+    "db:validate": "npm run prisma:validate --workspace backend",
+    "db:generate": "npm run prisma:generate --workspace backend",
+    "db:migrate:dev": "npm run prisma:migrate:dev --workspace backend",
+    "db:migrate:deploy": "npm run prisma:migrate:deploy --workspace backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    },
+    "prisma": {
+      "mysql2": "3.27.0"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

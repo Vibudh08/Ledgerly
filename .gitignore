@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+.env
+.env.*
+!.env.example
+.npm-cache/
+.prisma-cache/
+backend/src/generated/
+frontend/.vite/
+*.log
+.DS_Store
+Thumbs.db
